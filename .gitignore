@@ -1,0 +1,64 @@
+# ===============================
+# Python
+# ===============================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.env
+.venv
+venv/
+ENV/
+
+# ===============================
+# Jupyter
+# ===============================
+.ipynb_checkpoints/
+
+# ===============================
+# Data (DO NOT PUSH RAW DATA)
+# ===============================
+data/raw/
+data/processed/
+data/interim/
+
+# ===============================
+# Model Artifacts
+# ===============================
+models/**/*.h5
+models/**/*.pt
+models/**/*.pth
+models/**/*.pkl
+models/**/*.joblib
+
+# ===============================
+# Feature & Cache Files
+# ===============================
+features/**/*.npy
+features/**/*.npz
+features/**/*.csv
+
+# ===============================
+# Logs & Outputs
+# ===============================
+logs/
+outputs/
+results/
+*.log
+
+# ===============================
+# OS / Editor
+# ===============================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ===============================
+# Node / Frontend (if applicable)
+# ===============================
+node_modules/
+build/
+dist/
