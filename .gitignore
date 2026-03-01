@@ -27,18 +27,11 @@ data/interim/
 # ===============================
 # Model Artifacts
 # ===============================
-models/**/*.h5
-models/**/*.pt
-models/**/*.pth
-models/**/*.pkl
-models/**/*.joblib
+
 
 # ===============================
 # Feature & Cache Files
 # ===============================
-features/**/*.npy
-features/**/*.npz
-features/**/*.csv
 
 # ===============================
 # Logs & Outputs

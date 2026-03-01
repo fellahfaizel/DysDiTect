@@ -1,4 +1,5 @@
 import pandas as pd
+#from pathlib import Path
 import json
 import os
 
@@ -51,3 +52,7 @@ def generate_scores(csv_path, out_csv, scaler_path):
         json.dump(scalers, f, indent=4)
 
     scores_df.to_csv(out_csv, index=False)
+
+'''def extract_child_id(filename):
+    name = Path(filename).stem
+    return name.split("_")[0]'''
