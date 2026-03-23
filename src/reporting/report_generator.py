@@ -11,6 +11,9 @@ import matplotlib.pyplot as plt
 import os
 from datetime import datetime
 
+from openai import OpenAI
+import os
+
 
 def generate_pdf_report(result: dict, save_path: str):
 
@@ -87,3 +90,51 @@ def generate_pdf_report(result: dict, save_path: str):
     doc.build(elements)
 
     return save_path
+
+def generate_mock_ai_report(data):
+    return f"""
+Summary:
+The assessment suggests {data['handwriting']['severity']} difficulty in handwriting,
+{data['eye_tracking']['severity']} issues in visual tracking,
+and {data['speech']['severity']} challenges in speech processing.
+
+Key Observations:
+- Handwriting shows {data['handwriting']['severity']} irregularities.
+- Eye tracking indicates {data['eye_tracking']['severity']} focus stability.
+- Speech patterns reflect {data['speech']['severity']} phonetic processing.
+
+Possible Challenges:
+- Difficulty in reading fluency
+- Writing inconsistencies
+- Attention or tracking issues
+
+Recommendations:
+- Practice structured writing exercises
+- Use guided reading tools
+- Engage in cognitive training games
+"""
+
+
+def generate_ai_report(data):
+    try:
+        client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
+        prompt = f"""
+        Handwriting: {data['handwriting']['severity']}
+        Eye Tracking: {data['eye_tracking']['severity']}
+        Speech: {data['speech']['severity']}
+        """
+
+        response = client.chat.completions.create(
+            model="gpt-5-mini",
+            messages=[
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0.7
+        )
+
+        return response.choices[0].message.content
+
+    except Exception as e:
+        print("⚠️ OpenAI failed, using fallback:", e)
+        return generate_mock_ai_report(data)

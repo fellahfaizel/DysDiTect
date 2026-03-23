@@ -9,8 +9,12 @@ __pycache__/
 *.egg-info/
 .env
 .venv
+.venv310
+venv310/
 venv/
 ENV/
+temp/
+reports/
 
 # ===============================
 # Jupyter

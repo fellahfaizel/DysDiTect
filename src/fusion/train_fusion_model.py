@@ -7,7 +7,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import classification_report, confusion_matrix
 
 DATA_FILE = "features/fusion/fusion_dataset.csv"
-MODEL_OUT = "models/fusion/fusion_model.pkl"
+MODEL_OUT = "models/fusion/fusion_model_new.pkl"
 
 # -----------------------------
 # Load

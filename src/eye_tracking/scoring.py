@@ -21,6 +21,10 @@ FEATURE_DIRECTIONS = {
     'fixation_to_saccade_ratio': +1
 }
 
+def load_scalers(path="analysis/eye_tracking/feature_scalers.json"):
+    with open(path, "r") as f:
+        return json.load(f)
+
 # ---------------------------
 # Scoring Functions
 # ---------------------------
@@ -41,22 +45,20 @@ def normalize_feature(value, min_val, max_val):
     return (value - min_val) / (max_val - min_val)
 
 
-def score_features(df, scalers):
-    score_df = pd.DataFrame()
-    score_df['subject_id'] = df['subject_id']
-    score_df['label'] = df['label']
+def score_features(features, scalers):
+    scores = {}
 
-    for feature, direction in FEATURE_DIRECTIONS.items():
-        min_val = scalers[feature]['min']
-        max_val = scalers[feature]['max']
+    for key, value in features.items():
+        if key not in scalers:
+            continue
 
-        normalized = df[feature].apply(
-            lambda x: normalize_feature(x, min_val, max_val)
-        )
+        min_val = scalers[key]["min"]
+        max_val = scalers[key]["max"]
 
-        if direction == -1:
-            normalized = 1 - normalized
+        # normalize to 0–1
+        score = (value - min_val) / (max_val - min_val + 1e-8)
+        score = max(0, min(1, score))  # clamp
 
-        score_df[f"{feature}_score"] = normalized.clip(0, 1)
+        scores[key + "_score"] = score
 
-    return score_df
+    return scores

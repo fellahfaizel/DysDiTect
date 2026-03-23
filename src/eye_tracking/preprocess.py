@@ -3,6 +3,9 @@ import numpy as np
 import pandas as pd
 from scipy.signal import savgol_filter
 
+from src.eye_tracking.gaze_extraction import extract_gaze_from_video
+import pandas as pd
+
 # ---------------------------
 # Configuration
 # ---------------------------
@@ -71,6 +74,30 @@ def preprocess_dataset(group_name):
             in_path = os.path.join(input_dir, file)
             out_path = os.path.join(output_dir, file.replace(".csv", "_cleaned.csv"))
             preprocess_file(in_path, out_path)
+
+def preprocess_single_file(file_path):
+    df = pd.read_csv(file_path)
+
+    # ----------------------------
+    # 🔥 COLUMN STANDARDIZATION
+    # ----------------------------
+
+    # Example mappings (adjust after seeing your columns)
+    if "gaze_x" in df.columns and "gaze_y" in df.columns:
+        df = df.rename(columns={"gaze_x": "x", "gaze_y": "y"})
+
+    elif "LeftEyeX" in df.columns and "LeftEyeY" in df.columns:
+        df = df.rename(columns={"LeftEyeX": "x", "LeftEyeY": "y"})
+
+    elif "X" in df.columns and "Y" in df.columns:
+        df = df.rename(columns={"X": "x", "Y": "y"})
+
+    # ----------------------------
+    # Keep only needed columns
+    # ----------------------------
+    df = df[["x", "y"]].dropna()
+
+    return df
 
 # ---------------------------
 # Run

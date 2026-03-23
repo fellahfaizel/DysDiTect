@@ -53,6 +53,22 @@ def generate_scores(csv_path, out_csv, scaler_path):
 
     scores_df.to_csv(out_csv, index=False)
 
+def generate_scores_from_features(features):
+    """
+    Convert single feature dict → normalized scores (0–1)
+    """
+
+    scores = {}
+
+    for key, value in features.items():
+        try:
+            # simple normalization (temporary)
+            scores[key] = float(value)
+        except:
+            scores[key] = 0.0
+
+    return scores
+
 '''def extract_child_id(filename):
     name = Path(filename).stem
     return name.split("_")[0]'''

@@ -35,7 +35,7 @@ FEATURE_EXPLANATIONS = {
 }
 
 
-def generate_behavioural_findings(sample_row: dict):
+def generate_behavioural_findings(sample_row: dict, speech_obs=None, wpm=None):
     """
     Convert feature scores into observation sentences
     """
@@ -51,6 +51,18 @@ def generate_behavioural_findings(sample_row: dict):
 
         if is_significant(score):
             findings.append(f"Shows {explanation}")
+
+    # ----------------------------
+    # Speech Findings
+    # ----------------------------
+    if speech_obs:
+        findings.extend(speech_obs)
+
+    if wpm is not None:
+        if wpm < 80:
+            findings.append("reading speed is below expected level")
+        elif wpm > 150:
+            findings.append("reading speed is unusually fast (possible skipping)")
 
     return findings
 

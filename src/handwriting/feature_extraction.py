@@ -30,3 +30,14 @@ def extract_features(data_dir):
             records.append(features)
 
     return pd.DataFrame(records)
+
+def extract_features_from_image(image):
+    # image = numpy array
+
+    features = {}
+
+    # Example features (adapt based on your code)
+    features["mean_intensity"] = image.mean()
+    features["std_intensity"] = image.std()
+
+    return features

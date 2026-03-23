@@ -1,5 +1,5 @@
 from fastapi import FastAPI, UploadFile, File
-from backend.schemas import AssessmentRequest, AssessmentResponse
+from backend.schemas.assessment_schema import AssessmentRequest, AssessmentResponse
 from backend.model_loader import load_model
 from backend.config import THRESHOLD
 from src.assessment.assessment_engine import assess_child
@@ -8,10 +8,30 @@ import shutil
 import os
 from src.pipeline.full_pipeline import run_full_pipeline
 from fastapi.responses import FileResponse
-from src.reporting.report_generator import generate_pdf_report
+from src.reporting.report_generator import generate_ai_report
 import uuid
+from backend.databases.db import Base, engine
+from backend.models import user, assessment
+from backend.routers.auth_routes import router as auth_router
+from backend.routers.user_routes import router as user_router
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="DysDiTect Clinical API")
+
+origins = [
+    "http://localhost:5173",   # React (Vite)
+    "http://127.0.0.1:5173"
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # for dev
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+Base.metadata.create_all(bind=engine)
 
 @app.on_event("startup")
 def startup_event():
@@ -83,28 +103,58 @@ async def full_assessment(
     }
 
 @app.post("/generate-report")
-def generate_report(request: AssessmentRequest):
+def generate_report(payload: dict):
 
-    model = load_model()
+    print("Incoming payload:", payload)
 
-    # Prepare features using model feature names
-    feature_names = model.feature_names_in_
+    # ✅ Case 1: If scores exist
+    if "scores" in payload:
+        scores = payload["scores"]
 
-    feature_dict = dict(zip(feature_names, request.features))
-    feature_dict["subject_id"] = "api_input"
-    feature_dict["label"] = 0
+    # ✅ Case 2: If only features exist (fallback)
+    elif "features" in payload:
+        features = payload["features"]
 
-    sample_series = pd.Series(feature_dict)
+        # 🔥 TEMP LOGIC (replace with real model later)
+        scores = {
+            "handwriting": sum(features[:10]) / 10,
+            "eye_tracking": sum(features[10:20]) / 10,
+            "speech": sum(features[20:30]) / 10
+        }
 
-    result = assess_child(model, sample_series)
+    else:
+        return {"error": "Invalid input format"}
 
-    # Generate unique filename
-    filename = f"reports/report_{uuid.uuid4().hex}.pdf"
+    # ---- Continue normally ----
+    def get_severity(score):
+        if score < 0.3:
+            return "low"
+        elif score < 0.6:
+            return "moderate"
+        else:
+            return "high"
 
-    pdf_path = generate_pdf_report(result, filename)
+    structured_data = {
+        "handwriting": {
+            "score": scores["handwriting"],
+            "severity": get_severity(scores["handwriting"])
+        },
+        "eye_tracking": {
+            "score": scores["eye_tracking"],
+            "severity": get_severity(scores["eye_tracking"])
+        },
+        "speech": {
+            "score": scores["speech"],
+            "severity": get_severity(scores["speech"])
+        }
+    }
 
-    return FileResponse(
-        path=pdf_path,
-        filename="DysDiTect_Assessment_Report.pdf",
-        media_type="application/pdf"
-    )
+    report = generate_ai_report(structured_data)
+
+    return {
+        "report": report,
+        "structured_data": structured_data
+    }
+
+app.include_router(auth_router)
+app.include_router(user_router)
